@@ -1,0 +1,52 @@
+.icon-area {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 1rem;
+}
+
+.add-budget-item {
+    width: 100%;
+
+    padding: 1rem;
+    border: #483d8b solid 0.2rem;
+
+    background-color: #eee;
+
+    position: relative;
+
+    padding-top: 2rem;
+
+    &__close-icon {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+    }
+
+    &__plus-icon {
+        width: 3rem;
+        height: 3rem;
+        padding: 0.5rem;
+        font-size: 2.0rem;
+        
+        border-radius: 100%;
+
+        background-color: #0030c3;
+        color: white;
+
+        &:hover {
+            transition: all 0.3s ease-in-out;
+            background-color: #fff;
+            color: #555555;
+        }
+
+        &:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+    }
+
+    &__button {
+        background-color: #fff;
+    }
+}

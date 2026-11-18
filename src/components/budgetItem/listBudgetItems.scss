@@ -1,0 +1,14 @@
+.list-budget-items {
+    list-style: none;
+    width: 100%;
+    padding: 1rem;
+
+    .budget-item {
+        &__icon {
+            &:hover {
+                color: blue;
+                transition: color 0.3s ease-in-out;
+            }
+        }
+    }
+}

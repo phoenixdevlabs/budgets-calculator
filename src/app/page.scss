@@ -1,0 +1,18 @@
+.home {
+    margin: 1rem;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+
+    gap: 1rem;
+
+    font-size: 1.6rem;
+
+    &__link {
+        text-decoration: none;
+        color: #483d8b;
+        font-weight: bold;
+    }
+}

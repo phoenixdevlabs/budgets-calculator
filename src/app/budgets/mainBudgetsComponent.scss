@@ -1,0 +1,54 @@
+@keyframes expanding {
+    from {
+        grid-template-columns: 20rem 1fr;
+    }
+    to {
+        grid-template-columns: 3.4rem 1fr;
+    }
+}
+
+@keyframes collapsing {
+    from {
+        grid-template-columns: 3.4rem 1fr;
+    }
+    to {
+        grid-template-columns: 20rem 1fr;
+    }
+}
+
+.budgets {
+    display: grid;
+    width: 100%;
+    flex-grow: 1;
+
+    &__loading {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    &__sidebar-expanded {
+        grid-template-columns: 20rem 1fr;
+    }
+    
+    &__sidebar-expanding {
+        animation-name: collapsing;
+        animation-duration: .2s;
+    }
+
+    &__sidebar-collapsed {
+        grid-template-columns: 3.4rem 1fr;
+    }
+    
+    &__sidebar-collapsing {
+        animation-name: expanding;
+        animation-duration: 0.2s;
+    }
+
+    @media (max-width: 850px) {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: flex-start;
+    }
+}
