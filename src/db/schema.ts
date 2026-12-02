@@ -5,8 +5,8 @@ export const budgets = pgTable("budgets", {
     id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
     userId: varchar("user_id", { length: 255 }).notNull(),
     date_added: timestamp("date_added", { mode: "date" }).notNull(),
-    name: text("name"),
-    description: text("description"),
+    name: text("name").notNull(),
+    description: text("description").notNull(),
     reference: timestamp("reference", { mode: "string" }).notNull(),
 });
 

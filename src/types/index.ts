@@ -1,44 +1,19 @@
 import { budgetItemConfigurations, budgetItems, budgets } from "@/db/schema";
 
 export type Budget = typeof budgets.$inferSelect;
-/* 
-type Budget = {
- id: number;
- userId: string;
- date_added: Date;
- name: string | null;
- description: string | null;
- reference: string;
-}
-*/
+export type BudgetItem = typeof budgetItems.$inferSelect;
+export type BudgetItemConfiguration =
+    typeof budgetItemConfigurations.$inferSelect;
 
-export type  BudgetItem = typeof budgetItems.$inferSelect;
-/* 
-type BudgetItem = {
- id: number;
- userId: string;
- date_added: Date;
- name: string | null;
- description: string | null;
- budgetId: number;
- value: number;
- budgetItemConfigurationId: number | null;
- category: string;
- date_updated: Date | null;
-}
-*/
+export type NewBudget = typeof budgets.$inferInsert;
+export type NewBudgetItem = typeof budgetItems.$inferInsert;
+export type NewBudgetItemCOnfiguration =
+    typeof budgetItemConfigurations.$inferInsert;
 
-export type BudgetItemConfiguration = typeof budgetItemConfigurations.$inferSelect;
-/* 
-type BudgetItemConfiguration = {
- id: number;
- userId: string;
- date_added: Date;
- name: string | null;
- description: string | null;
- budgetId: number;
- value: number;
- start_date: Date;
- end_date: Date | null;
-}
-*/
+export type UpdateBudget = Partial<Omit<typeof budgets.$inferInsert, "userId">>;
+export type UpdateBudgetItem = Partial<
+    Omit<typeof budgetItems.$inferInsert, "userId">
+>;
+export type UpdateBudgetItemConfiguration = Partial<
+    Omit<typeof budgetItemConfigurations.$inferInsert, "userId">
+>;

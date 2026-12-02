@@ -1,18 +1,17 @@
 import "./header.scss";
-import { ToggleBudgetsListButton } from "@/app/budgets/ToggleBudgetsListButton";
-import { UserProfileManager } from "@/components/userProfileMenu/UserProfileManager";
+import { ToggleBudgetsListButton } from "@/app/budgets/_components/ToggleBudgetsListButton";
+import { UserProfileManager } from "@/commonComponents/userProfileMenu/UserProfileManager";
+import { User } from "@supabase/supabase-js";
 import Link from "next/link";
 
-export default function Header() {
+export default function Header({ user }: { user: User | null }) {
     return (
         <header className="header">
-            <div className="header__menu-button">
-                <ToggleBudgetsListButton />
-            </div>
+            <ToggleBudgetsListButton />
             <Link href="/" className="app-home-link">
                 <h1>Budget App</h1>
             </Link>
-            <UserProfileManager />
+            <UserProfileManager user={user} />
         </header>
     );
 }

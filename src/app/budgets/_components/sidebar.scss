@@ -1,0 +1,68 @@
+$collapsedWidth: 5rem;
+$expandedWidth: 25rem;
+$animationTiming: 0.2s;
+
+@keyframes expanding {
+    from {
+        width: $collapsedWidth;
+    }
+    to {
+        width: $expandedWidth;
+    }
+}
+
+@keyframes collapsing {
+    from {
+        width: $expandedWidth;
+    }
+    to {
+        width: $collapsedWidth;
+    }
+}
+
+@mixin base-sidebar {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 0.5rem;
+    background-color: #eee;
+    overflow: hidden;
+    padding: 0.6rem;
+}
+
+.sidebar {
+    @include base-sidebar();
+
+    &--collapsed {
+        width: $collapsedWidth;
+    }
+
+    &--expanded {
+        width: $expandedWidth;
+    }
+
+    &--expanding {
+        animation: expanding $animationTiming ease-in-out;
+    }
+
+    &--collapsing {
+        animation: collapsing $animationTiming ease-in-out;
+    }
+
+    &__open-close-menu-buttons {
+        width: 100%;
+    }
+
+    &__trigger-open-add-budget-modal-button {
+        padding-left: 0.5rem;
+    }
+
+    &__content {
+        width: $expandedWidth;
+    }
+
+    @media screen and (max-width: 850px) {
+        display: none;
+    }
+}

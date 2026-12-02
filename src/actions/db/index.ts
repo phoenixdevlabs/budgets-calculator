@@ -1,28 +1,32 @@
 "use server";
 
-import { budgetItemConfigurations, budgetItems, budgets } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import { revalidatePath, unstable_cache } from "next/cache";
+import { budgetItemConfigurations, budgetItems, budgets } from "@/db/schema";
+import { Budget, BudgetItem, BudgetItemConfiguration, NewBudget, NewBudgetItem, NewBudgetItemCOnfiguration, UpdateBudget, UpdateBudgetItem, UpdateBudgetItemConfiguration } from "@/types";
 
 const client = postgres(process.env.DATABASE_URL!, { prepare: false });
 const db = drizzle({ client });
 
 /* Budget Operations */
-export const createBudget = async (budget: typeof budgets.$inferInsert) => {
+export const createBudget = async (budget: NewBudget) => {
     const result = await db.insert(budgets).values(budget).returning();
-    return result[0];
+    revalidatePath("/budgets");
+    revalidatePath(`/budgets/${result[0].id}`);
+    return result[0] as Budget;
 };
 
-export const getBudgetsByUserId = async (userId: string) => {
+export const getBudgetsByUserId = unstable_cache(async (userId: string) => {
     const result = await db
         .select()
         .from(budgets)
         .where(eq(budgets.userId, userId));
-    return result;
-};
+    return result as Budget[];
+});
 
-export const getBudgetById = async (id: number) => {
+export const getBudgetById = unstable_cache(async (id: number) => {
     const result = await db
         .select({
             id: budgets.id,
@@ -34,19 +38,23 @@ export const getBudgetById = async (id: number) => {
         })
         .from(budgets)
         .where(eq(budgets.id, id));
-    return result[0];
-};
+    return result[0] as Budget;
+});
 
 export const updateBudget = async (
     id: number,
-    budget: Partial<typeof budgets.$inferInsert>,
+    budget: UpdateBudget,
 ) => {
     const result = await db
         .update(budgets)
         .set(budget)
         .where(eq(budgets.id, id))
         .returning();
-    return result[0];
+
+    revalidatePath("/budgets");
+    revalidatePath(`/budgets/${result[0].id}`);
+
+    return result[0] as Budget;
 };
 
 export const deleteBudget = async (id: number) => {
@@ -54,51 +62,59 @@ export const deleteBudget = async (id: number) => {
         .delete(budgets)
         .where(eq(budgets.id, id))
         .returning();
-    return result[0];
+
+    revalidatePath("/budgets");
+    revalidatePath(`/budgets/${result[0].id}`);
+
+    return result[0] as Budget;
 };
 
 /* Budget Item Operations */
 export const createBudgetItem = async (
-    budgetItem: typeof budgetItems.$inferInsert,
+    budgetItem: NewBudgetItem,
 ) => {
     const result = await db.insert(budgetItems).values(budgetItem).returning();
-    return result[0];
+    revalidatePath("/budgets");
+    revalidatePath(`/budgets/${result[0].budgetId}`);
+    return result[0] as BudgetItem;
 };
 
-export const getBudgetItemsByUserId = async (userId: string) => {
+export const getBudgetItemsByUserId = unstable_cache(async (userId: string) => {
     const result = await db
         .select()
         .from(budgetItems)
         .where(eq(budgetItems.userId, userId));
-    return result;
-};
+    return result as BudgetItem[];
+});
 
-export const getBudgetItemsByBudgetId = async (budgetId: number) => {
-    const result = await db
-        .select()
-        .from(budgetItems)
-        .where(eq(budgetItems.budgetId, budgetId));
-    return result;
-};
+export const getBudgetItemsByBudgetId = unstable_cache(
+    async (budgetId: number) => {
+        const result = await db
+            .select()
+            .from(budgetItems)
+            .where(eq(budgetItems.budgetId, budgetId));
+        return result as BudgetItem[];
+    },
+);
 
-export const getBudgetItemById = async (id: number) => {
+export const getBudgetItemById = unstable_cache(async (id: number) => {
     const result = await db
         .select()
         .from(budgetItems)
         .where(eq(budgetItems.id, id));
-    return result[0];
-};
+    return result[0] as BudgetItem;
+});
 
 export const updateBudgetItem = async (
     id: number,
-    budgetItem: Partial<typeof budgetItems.$inferInsert>,
+    budgetItem: UpdateBudgetItem,
 ) => {
     const result = await db
         .update(budgetItems)
         .set(budgetItem)
         .where(eq(budgetItems.id, id))
         .returning();
-    return result[0];
+    return result[0] as BudgetItem;
 };
 
 export const deleteBudgetItem = async (id: number) => {
@@ -106,48 +122,50 @@ export const deleteBudgetItem = async (id: number) => {
         .delete(budgetItems)
         .where(eq(budgetItems.id, id))
         .returning();
-    return result[0];
+    return result[0] as BudgetItem;
 };
 
 /* Budget Item Configuration Operations */
 export const createBudgetItemConfiguration = async (
-    budgetItemConfiguration: typeof budgetItemConfigurations.$inferInsert,
+    budgetItemConfiguration: NewBudgetItemCOnfiguration,
 ) => {
     const result = await db
         .insert(budgetItemConfigurations)
         .values(budgetItemConfiguration)
         .returning();
-    return result[0];
+    return result[0] as BudgetItemConfiguration;
 };
 
-export const getBudgetItemConfigurationsByUserId = async (userId: string) => {
-    const result = await db
-        .select()
-        .from(budgetItemConfigurations)
-        .where(eq(budgetItemConfigurations.userId, userId));
-    return result;
-};
+export const getBudgetItemConfigurationsByUserId = unstable_cache(
+    async (userId: string) => {
+        const result = await db
+            .select()
+            .from(budgetItemConfigurations)
+            .where(eq(budgetItemConfigurations.userId, userId));
+        return result as BudgetItemConfiguration[];
+    },
+);
 
-export const getBudgetItemConfigurationById = async (id: number) => {
-    const result = await db
-        .select()
-        .from(budgetItemConfigurations)
-        .where(eq(budgetItemConfigurations.id, id));
-    return result[0];
-};
+export const getBudgetItemConfigurationById = unstable_cache(
+    async (id: number) => {
+        const result = await db
+            .select()
+            .from(budgetItemConfigurations)
+            .where(eq(budgetItemConfigurations.id, id));
+        return result[0] as BudgetItemConfiguration;
+    },
+);
 
 export const updateBudgetItemConfiguration = async (
     id: number,
-    budgetItemConfiguration: Partial<
-        typeof budgetItemConfigurations.$inferInsert
-    >,
+    budgetItemConfiguration: UpdateBudgetItemConfiguration,
 ) => {
     const result = await db
         .update(budgetItemConfigurations)
         .set(budgetItemConfiguration)
         .where(eq(budgetItemConfigurations.id, id))
         .returning();
-    return result[0];
+    return result[0] as BudgetItemConfiguration;
 };
 
 export const deleteBudgetItemConfiguration = async (id: number) => {
@@ -155,5 +173,5 @@ export const deleteBudgetItemConfiguration = async (id: number) => {
         .delete(budgetItemConfigurations)
         .where(eq(budgetItemConfigurations.id, id))
         .returning();
-    return result[0];
+    return result[0] as BudgetItemConfiguration;
 };

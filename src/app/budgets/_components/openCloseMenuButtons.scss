@@ -1,0 +1,11 @@
+.collapse-button,
+.expand-button {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+
+    button {
+        color: #0030c3;
+        margin: 0.1rem;
+    }
+}

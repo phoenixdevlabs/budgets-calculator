@@ -1,15 +1,13 @@
-"use client";
-
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { Budget, BudgetItem, BudgetItemConfiguration } from "@/types";
 
 interface BudgetState {
-    budgets: Budget[];
-    budgetItems: BudgetItem[];
+    budgets: Budget[] | null;
+    budgetItems: BudgetItem[] | null;
     selectedBudget: Budget | null;
     editableBudgetItem: BudgetItem | null;
-    budgetItemConfigurations: BudgetItemConfiguration[];
+    budgetItemConfigurations: BudgetItemConfiguration[] | null;
     hasHydrated: boolean;
     addBudget: (budget: Budget) => void;
     updateBudget: (updatedBudget: Budget) => void;
@@ -38,15 +36,15 @@ interface BudgetState {
 export const useBudgetStore = create<BudgetState>()(
     persist(
         (set) => ({
-            budgets: [],
-            budgetItems: [],
+            budgets: null,
+            budgetItems: null,
             selectedBudget: null,
             editableBudgetItem: null,
-            budgetItemConfigurations: [],
+            budgetItemConfigurations: null,
             hasHydrated: false,
             addBudget: (budget: Budget) =>
                 set((state) => ({
-                    budgets: [...state.budgets, budget],
+                    budgets: [...(state.budgets ?? []), budget],
                 })),
             setBudgets: (budgets: Budget[]) =>
                 set(() => ({
@@ -55,7 +53,7 @@ export const useBudgetStore = create<BudgetState>()(
             updateBudget: (updatedBudget: Budget) =>
                 set((state) => ({
                     budgets: [
-                        ...state.budgets.filter(
+                        ...(state.budgets ?? []).filter(
                             (budget) => budget.id !== updatedBudget.id,
                         ),
                         updatedBudget,
@@ -63,10 +61,10 @@ export const useBudgetStore = create<BudgetState>()(
                 })),
             removeBudget: (budgetId: number) =>
                 set((state) => ({
-                    budgets: state.budgets.filter(
+                    budgets: (state.budgets ?? []).filter(
                         (budget) => budget.id !== budgetId,
                     ),
-                    budgetItems: state.budgetItems.filter(
+                    budgetItems: (state.budgetItems ?? []).filter(
                         (item) => item.budgetId !== budgetId,
                     ),
                     selectedBudget:
@@ -76,7 +74,7 @@ export const useBudgetStore = create<BudgetState>()(
                 })),
             addBudgetItem: (budgetItem: BudgetItem) =>
                 set((state) => ({
-                    budgetItems: [...state.budgetItems, budgetItem],
+                    budgetItems: [...(state.budgetItems ?? []), budgetItem],
                 })),
             setBudgetItems: (budgetItems: BudgetItem[]) =>
                 set(() => ({
@@ -84,7 +82,7 @@ export const useBudgetStore = create<BudgetState>()(
                 })),
             updateBudgetItem: (updatedBudgetItem: BudgetItem) =>
                 set((state) => ({
-                    budgetItems: state.budgetItems.map((item) => {
+                    budgetItems: (state.budgetItems ?? []).map((item) => {
                         if (item.id === updatedBudgetItem.id) {
                             return updatedBudgetItem;
                         }
@@ -93,7 +91,7 @@ export const useBudgetStore = create<BudgetState>()(
                 })),
             removeBudgetItem: (budgetItemId: number) =>
                 set((state) => ({
-                    budgetItems: state.budgetItems.filter(
+                    budgetItems: (state.budgetItems ?? []).filter(
                         (item) => item.id !== budgetItemId,
                     ),
                 })),
@@ -114,7 +112,7 @@ export const useBudgetStore = create<BudgetState>()(
             ) =>
                 set((state) => ({
                     budgetItemConfigurations: [
-                        ...state.budgetItemConfigurations,
+                        ...(state.budgetItemConfigurations ?? []),
                         configuration,
                     ],
                 })),
@@ -123,7 +121,7 @@ export const useBudgetStore = create<BudgetState>()(
             ) =>
                 set((state) => ({
                     budgetItemConfigurations:
-                        state.budgetItemConfigurations.map((config) => {
+                        (state.budgetItemConfigurations ?? []).map((config) => {
                             if (config.id === updatedConfiguration.id) {
                                 return updatedConfiguration;
                             }
@@ -133,7 +131,7 @@ export const useBudgetStore = create<BudgetState>()(
             removeBudgetItemConfiguration: (configurationId: number) =>
                 set((state) => ({
                     budgetItemConfigurations:
-                        state.budgetItemConfigurations.filter(
+                        (state.budgetItemConfigurations ?? []).filter(
                             (config) => config.id !== configurationId,
                         ),
                 })),
@@ -165,7 +163,7 @@ export const selectBudgetTotal = (state: BudgetState) => {
     const selectedBudgetId = state.selectedBudget?.id;
     if (!selectedBudgetId) return 0;
 
-    return state.budgetItems.reduce((acc, budgetItem) => {
+    return (state.budgetItems ?? []).reduce((acc, budgetItem) => {
         if (budgetItem.budgetId !== selectedBudgetId) return acc;
 
         return budgetItem.category === "income"
@@ -175,7 +173,7 @@ export const selectBudgetTotal = (state: BudgetState) => {
 };
 
 export const selectBudgetTotalizationsArray = (state: BudgetState) => {
-    const values = state.budgetItems.reduce<Record<number | string, number>>(
+    const values = (state.budgetItems ?? []).reduce<Record<number | string, number>>(
         (acc, item) => {
             acc[item.budgetId] = (acc[item.budgetId] || 0) + item.value;
 
@@ -184,9 +182,18 @@ export const selectBudgetTotalizationsArray = (state: BudgetState) => {
         {},
     );
 
-    return state.budgets.map((budget) => ({
+    return (state.budgets ?? []).map((budget) => ({
         key: budget.id,
         name: budget.name,
         value: values[budget.id],
     }));
+};
+
+export const getBudgetName = (budgetId: number) => (state: BudgetState) => {
+    const budget = (state.budgets ?? []).find((budget) => budget.id === budgetId);
+    if (budget && budget.name) {
+        return budget.name;
+    }
+
+    return null;
 };

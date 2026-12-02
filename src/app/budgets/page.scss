@@ -1,0 +1,19 @@
+.budgets-page {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 2rem;
+    margin: 2rem 3rem;
+
+    .budgets-list {
+        font-size: 2rem;
+        gap: 1.2rem;
+
+        &__item {
+            background-color: #eeeeee;
+            border-radius: .5rem;
+            padding: .3rem 1rem;
+        }
+    }
+}

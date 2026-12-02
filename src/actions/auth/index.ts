@@ -27,15 +27,16 @@ export const loginWithGithub = async () => {
 export const signOut = async () => {
     const supabase = await createClient();
     await supabase.auth.signOut();
-    redirect("/");
+    
+    redirect("/login");
 };
 
 export const getLoggedUser = async () => {
     const supabase = await createClient();
     const { data, error } = await supabase.auth.getUser();
 
-    if (error) {
-        console.error(error);
+    if (error && error.name !== "AuthSessionMissingError") {
+        console.error("Unexpected error while getting logged user: ", error);
     }
 
     return data.user;

@@ -1,4 +1,4 @@
-import "./login.scss";
+import "./page.scss";
 import { loginWithGithub } from "@/actions/auth";
 
 export default function LoginPage() {

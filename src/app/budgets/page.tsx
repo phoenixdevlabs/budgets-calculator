@@ -1,13 +1,24 @@
-import { MainBudgetComponent } from "@/app/budgets/MainBudgetComponent";
-import { AddBudgetArea } from "@/components/budget/addBudgetArea";
-import { AddBudgetItemConfigurationArea } from "@/components/budgetItemConfiguration/AddBudgetItemConfigurationArea";
+import "./page.scss";
+import { BudgetsList } from "./_components/BudgetsList";
+import { TriggerOpenAddBudgetModalButton } from "./_components/TriggerOpenAddBudgetModalButton";
+import { getBudgetsByUserId } from "@/actions/db";
+import { getLoggedUser } from "@/actions/auth";
 
-export default async function BudgetPage() {
+export default async function BudgetsPage() {
+
+    const user = await getLoggedUser();
+
+    if (!user) return null;
+
+    const budgets = await getBudgetsByUserId(user.id);
+
     return (
         <>
-            <MainBudgetComponent />
-            <AddBudgetArea /> {/* Modal  */}
-            <AddBudgetItemConfigurationArea /> {/* Modal */}
+            <div className="budgets-page">
+                <TriggerOpenAddBudgetModalButton />
+                <BudgetsList budgets={budgets} />
+            </div>
+            
         </>
     );
 }

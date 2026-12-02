@@ -1,0 +1,34 @@
+.profile-button {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background-color: #0030c3;
+    color: white;
+    padding: 0.5rem;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    &__avatar-container {
+        position: absolute;
+        width: 3rem;
+        height: 3rem;
+    }
+
+    &__avatar {
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    &:hover {
+        cursor: pointer;
+        color: azure;
+
+        background-color: slateblue;
+        transition:
+            color 0.3s ease-in-out,
+            background-color 0.3s ease-in-out;
+    }
+}
